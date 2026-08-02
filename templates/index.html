@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}CouponKart – Buy, Sell & Save on Coupons{% endblock %}
+{% block content %}
+
+<!-- Hero -->
+<section class="ck-hero">
+  <div class="container">
+    <div class="row align-items-center gy-4">
+      <div class="col-lg-6">
+        <p class="hero-eyebrow">India's Coupon Marketplace</p>
+        <h1 class="hero-headline">
+          Buy & Sell<br><span>Unused Coupons.</span><br>Save Every Rupee.
+        </h1>
+        <p class="hero-sub">Turn unwanted discount codes into cash — or grab verified coupons at unbeatable prices.</p>
+        <form class="hero-search-box" action="{{ url_for('browse') }}" method="GET">
+          <input type="text" name="search" placeholder="Search by brand, category…" autocomplete="off">
+          <button type="submit" class="btn ck-btn-primary px-4">
+            <i class="fa fa-search me-1"></i> Search
+          </button>
+        </form>
+        <div class="hero-stats">
+          <div>
+            <div class="hero-stat-value">{{ stats_coupons }}+</div>
+            <div class="hero-stat-label">Active Coupons</div>
+          </div>
+          <div>
+            <div class="hero-stat-value">{{ stats_users }}+</div>
+            <div class="hero-stat-label">Happy Users</div>
+          </div>
+          <div>
+            <div class="hero-stat-value">{{ stats_orders }}+</div>
+            <div class="hero-stat-label">Deals Done</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 d-none d-lg-flex justify-content-center">
+        <div style="position:relative;width:340px;height:300px">
+          <!-- Floating coupon cards decoration -->
+          <div style="position:absolute;top:20px;left:20px;background:#fff;border-radius:16px;padding:20px 24px;box-shadow:0 8px 32px rgba(0,0,0,.3);width:220px">
+            <div style="font-size:.7rem;color:#999;text-transform:uppercase;letter-spacing:1px">Myntra</div>
+            <div style="font-size:1.4rem;font-weight:800;color:#FF6B35;font-family:'Space Grotesk',sans-serif;margin:4px 0">40% OFF</div>
+            <div style="font-size:.75rem;color:#666">Fashion & Clothing</div>
+            <div style="margin-top:12px;background:#FFF4F0;border:2px dashed #FF6B35;border-radius:8px;padding:8px;text-align:center;font-weight:800;letter-spacing:3px;color:#FF6B35;font-size:.85rem">MYN40OFF</div>
+          </div>
+          <div style="position:absolute;bottom:10px;right:0;background:#fff;border-radius:16px;padding:18px 22px;box-shadow:0 8px 32px rgba(0,0,0,.3);width:200px">
+            <div style="font-size:.7rem;color:#999;text-transform:uppercase;letter-spacing:1px">Swiggy</div>
+            <div style="font-size:1.3rem;font-weight:800;color:#FF6B35;font-family:'Space Grotesk',sans-serif;margin:4px 0">₹150 OFF</div>
+            <div style="font-size:.75rem;color:#666">Food & Dining</div>
+            <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:.7rem;color:#10B981;font-weight:600">✓ Verified</span>
+              <span style="font-size:.7rem;color:#999">Exp: 30 days</span>
+            </div>
+          </div>
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(255,107,53,.15);backdrop-filter:blur(4px);border:2px solid rgba(255,107,53,.3);border-radius:50%;width:80px;height:80px;display:flex;align-items:center;justify-content:center;font-size:2.5rem">🏷️</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="py-5 bg-white">
+  <div class="container text-center">
+    <p class="section-eyebrow">Simple Process</p>
+    <h2 class="section-title">How CouponKart Works</h2>
+    <div class="row g-4 mt-3">
+      {% for step in [
+        ('🔍','Browse Coupons','Explore hundreds of verified coupons across top brands and categories.'),
+        ('🛒','Add to Cart','Pick the coupons you want and add them to your cart securely.'),
+        ('💳','Pay Securely','Complete payment using cards, UPI, or your CouponKart wallet.'),
+        ('🎉','Use & Save','Get your coupon code instantly and start saving!')
+      ] %}
+      <div class="col-6 col-md-3">
+        <div style="font-size:2.5rem;margin-bottom:12px">{{ step[0] }}</div>
+        <h6 class="fw-bold mb-2">{{ step[1] }}</h6>
+        <p class="text-muted small mb-0">{{ step[2] }}</p>
+        {% if not loop.last %}<div class="d-none d-md-block" style="position:relative"></div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="py-5">
+  <div class="container">
+    <p class="section-eyebrow">Shop by Category</p>
+    <h2 class="section-title mb-4">Browse Categories</h2>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('browse') }}" class="ck-category-pill active">All Coupons</a>
+      {% for cat in categories %}
+      <a href="{{ url_for('browse', category=cat.id) }}" class="ck-category-pill">
+        <i class="fa fa-{{ cat.icon }}"></i> {{ cat.name }}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Coupons -->
+<section class="pb-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <p class="section-eyebrow">Handpicked for You</p>
+        <h2 class="section-title mb-0">Featured Deals</h2>
+      </div>
+      <a href="{{ url_for('browse') }}" class="btn ck-btn-outline">View All <i class="fa fa-arrow-right ms-1"></i></a>
+    </div>
+    {% if featured %}
+    <div class="row g-3">
+      {% for c in featured %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="coupon-card">
+          {% if c.image_url %}
+          <img src="{{ c.image_url }}" class="coupon-card-img" alt="{{ c.title }}">
+          {% else %}
+          <div class="coupon-card-img-placeholder">
+            <span>{{ c.brand[0] }}</span>
+          </div>
+          {% endif %}
+          <div class="coupon-card-body">
+            <div class="d-flex gap-1 flex-wrap">
+              <span class="badge-discount">{{ c.discount_percent|int }}% OFF</span>
+              <span class="badge-category">{{ c.category_name }}</span>
+            </div>
+            <div class="coupon-title">{{ c.title }}</div>
+            <div class="coupon-brand">by {{ c.brand }} &bull; {{ c.seller_name }}</div>
+            <div class="mt-auto pt-3 d-flex justify-content-between align-items-end">
+              <div>
+                <div class="coupon-price">₹{{ "%.0f"|format(c.selling_price) }}</div>
+                <div class="coupon-original-price">₹{{ "%.0f"|format(c.original_price) }}</div>
+              </div>
+              <div class="text-end">
+                <div class="coupon-expiry"><i class="fa fa-clock me-1"></i>{{ c.expiry_date }}</div>
+              </div>
+            </div>
+            <a href="{{ url_for('coupon_detail', coupon_id=c.id) }}" class="btn ck-btn-primary w-100 mt-3" style="font-size:.85rem;padding:8px">View Deal</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <div style="font-size:3rem">🏷️</div>
+      <p class="mt-3">No coupons listed yet. <a href="{{ url_for('sell') }}">Be the first to sell!</a></p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Why CouponKart -->
+<section class="py-5 bg-white">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5">
+        <p class="section-eyebrow">Why Choose Us</p>
+        <h2 class="section-title">Trusted by Thousands of Smart Shoppers</h2>
+        <p class="text-muted mt-3">We verify every coupon before it goes live. No fake codes, no expired deals — just real savings every time.</p>
+        <div class="d-flex flex-column gap-3 mt-4">
+          {% for item in [
+            ('🔒','Verified Coupons','Every coupon is verified before listing.'),
+            ('💸','Best Prices','Coupons sold at a fraction of their value.'),
+            ('⚡','Instant Delivery','Get coupon codes instantly after payment.'),
+            ('🌟','Seller Ratings','Trust scores for every seller.')
+          ] %}
+          <div class="d-flex gap-3 align-items-start">
+            <div style="font-size:1.5rem;flex-shrink:0">{{ item[0] }}</div>
+            <div>
+              <div class="fw-bold" style="font-size:.95rem">{{ item[1] }}</div>
+              <div class="text-muted" style="font-size:.85rem">{{ item[2] }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="row g-3">
+          {% for card in [
+            ('#FFF4F0','#FF6B35','🛍️','Save up to 80%','On fashion, electronics & more'),
+            ('#F0FFF4','#10B981','🍔','Food & Dining Deals','Swiggy, Zomato, Dominos & more'),
+            ('#EEF2FF','#4F46E5','✈️','Travel Discounts','Flights, hotels, holiday packages'),
+            ('#FFFBEB','#F59E0B','📱','Electronics Offers','Amazon, Flipkart, Croma & more'),
+          ] %}
+          <div class="col-6">
+            <div style="background:{{ card[0] }};border-radius:14px;padding:24px;height:120px;display:flex;flex-direction:column;justify-content:space-between">
+              <span style="font-size:1.8rem">{{ card[2] }}</span>
+              <div>
+                <div style="font-weight:700;font-size:.95rem;color:{{ card[1] }}">{{ card[3] }}</div>
+                <div style="font-size:.78rem;color:#666;margin-top:2px">{{ card[4] }}</div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-5" style="background:linear-gradient(135deg,#FF6B35,#FF8C42)">
+  <div class="container text-center text-white py-3">
+    <h2 style="font-size:2rem;margin-bottom:12px">Start Saving Today</h2>
+    <p class="mb-4" style="opacity:.85;font-size:1.05rem">Join thousands of smart shoppers. Create a free account and browse hundreds of verified deals.</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{{ url_for('register') }}" class="btn" style="background:#fff;color:#FF6B35;font-weight:700;padding:12px 30px;border-radius:8px;font-family:'Space Grotesk',sans-serif">Get Started Free</a>
+      <a href="{{ url_for('browse') }}" class="btn" style="border:2px solid rgba(255,255,255,.7);color:#fff;font-weight:600;padding:12px 30px;border-radius:8px">Browse Deals</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

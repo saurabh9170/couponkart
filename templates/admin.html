@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel – CouponKart{% endblock %}
+{% block content %}
+<div style="display:flex;min-height:calc(100vh - 66px)">
+  <!-- Sidebar -->
+  <div class="admin-sidebar" style="width:220px;flex-shrink:0">
+    <div class="brand-text mb-4" style="color:#FFD166;font-size:1.1rem;padding:4px 14px">⚙️ Admin Panel</div>
+    <a href="{{ url_for('admin') }}" class="admin-nav-link active"><i class="fa fa-tachometer-alt"></i> Dashboard</a>
+    <a href="{{ url_for('admin_users') }}" class="admin-nav-link"><i class="fa fa-users"></i> Users</a>
+    <a href="{{ url_for('admin_coupons') }}" class="admin-nav-link"><i class="fa fa-tags"></i> Coupons</a>
+    <a href="{{ url_for('admin_subscribers') }}" class="admin-nav-link"><i class="fa fa-envelope"></i> Subscribers</a>
+    <a href="{{ url_for('admin_contacts') }}" class="admin-nav-link"><i class="fa fa-headset"></i> Contact Queries</a>
+    <a href="{{ url_for('admin_withdrawals') }}" class="admin-nav-link"><i class="fa fa-money-bill-wave"></i> Withdrawals</a>
+    <a href="{{ url_for('index') }}" class="admin-nav-link mt-4"><i class="fa fa-home"></i> Back to Site</a>
+  </div>
+  <!-- Main -->
+  <div style="flex:1;padding:32px;background:#F8F9FC;overflow-x:auto">
+    <h2 class="mb-4">Dashboard Overview</h2>
+    <div class="row g-3 mb-5">
+      {% for card in [
+        ('Total Users', users_count, 'fa-users', '#EEF2FF', '#4F46E5'),
+        ('Active Coupons', coupons_count, 'fa-tags', '#FFF4F0', '#FF6B35'),
+        ('Total Orders', orders_count, 'fa-box', '#F0FFF4', '#10B981'),
+        ('Total Revenue', '₹' ~ '%.0f'|format(revenue), 'fa-rupee-sign', '#FFFBEB', '#F59E0B'),
+      ] %}
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:{{ card[3] }};color:{{ card[4] }}"><i class="fa {{ card[2] }}"></i></div>
+          <div>
+            <div class="stat-value">{{ card[1] }}</div>
+            <div class="stat-label">{{ card[0] }}</div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="ck-table">
+          <div class="p-3 border-bottom"><h6 class="mb-0 fw-bold">Recent Users</h6></div>
+          <table class="table mb-0">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
+            <tbody>
+            {% for u in recent_users %}
+            <tr>
+              <td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="width:28px;height:28px;font-size:.75rem">{{ u.name[0]|upper }}</div>{{ u.name }}</div></td>
+              <td style="font-size:.8rem;color:#666">{{ u.email }}</td>
+              <td><span class="badge" style="background:{% if u.role=='admin'%}#FEE2E2;color:#DC2626{%else%}#EEF2FF;color:#4F46E5{%endif%};border-radius:6px;font-size:.72rem;font-weight:600;padding:3px 8px">{{ u.role }}</span></td>
+              <td style="font-size:.8rem;color:#666">{{ u.created_at.strftime('%d %b %Y') }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+          <div class="p-3 text-center"><a href="{{ url_for('admin_users') }}" class="text-muted small">View All Users →</a></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="ck-table">
+          <div class="p-3 border-bottom"><h6 class="mb-0 fw-bold">Recent Orders</h6></div>
+          <table class="table mb-0">
+            <thead><tr><th>Buyer</th><th>Coupon</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for o in recent_orders %}
+            <tr>
+              <td style="font-size:.85rem">{{ o.buyer }}</td>
+              <td style="font-size:.82rem;color:#666">{{ o.coupon_title[:22] }}…</td>
+              <td class="fw-bold" style="color:#FF6B35">₹{{ "%.0f"|format(o.amount) }}</td>
+              <td><span class="badge" style="background:{% if o.status=='completed'%}#D1FAE5;color:#059669{%else%}#FEE2E2;color:#DC2626{%endif%};border-radius:6px;font-size:.7rem;font-weight:600;padding:3px 8px">{{ o.status|capitalize }}</span></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

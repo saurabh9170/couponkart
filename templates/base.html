@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CouponKart – Buy • Sell • Save Smartly{% endblock %}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark ck-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('index') }}">
+            <span class="brand-icon">🏷️</span>
+            <span class="brand-text">CouponKart</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMain">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('browse') }}"><i class="fa fa-search me-1"></i>Browse</a></li>
+                {% if session.user_id %}
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('sell') }}"><i class="fa fa-plus-circle me-1"></i>Sell Coupon</a></li>
+                {% endif %}
+            </ul>
+            <ul class="navbar-nav ms-auto align-items-center gap-1">
+                {% if session.user_id %}
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" href="{{ url_for('notifications') }}">
+                            <i class="fa fa-bell"></i>
+                            <span class="notif-badge" id="notifBadge" style="display:none"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('wishlist') }}"><i class="fa fa-heart"></i></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('cart') }}"><i class="fa fa-shopping-cart"></i></a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+                            <div class="avatar-sm">{{ session.user_name[0]|upper }}</div>
+                            {{ session.user_name.split()[0] }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end ck-dropdown">
+                            <li><a class="dropdown-item" href="{{ url_for('dashboard') }}"><i class="fa fa-tachometer-alt me-2"></i>Dashboard</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('profile') }}"><i class="fa fa-user me-2"></i>Profile</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('orders') }}"><i class="fa fa-box me-2"></i>My Orders</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('seller_dashboard') }}"><i class="fa fa-store me-2"></i>Seller Dashboard</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('wallet') }}"><i class="fa fa-wallet me-2"></i>My Wallet</a></li>
+                            {% if session.role == 'admin' %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('admin') }}"><i class="fa fa-shield-alt me-2"></i>Admin Panel</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('logout') }}"><i class="fa fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Log In</a></li>
+                    <li class="nav-item"><a class="btn ck-btn-primary ms-2" href="{{ url_for('register') }}">Sign Up Free</a></li>
+                    <li class="nav-item">
+                      <a class="btn ms-1" href="{{ url_for('admin_login') }}"
+                         style="background:transparent;border:1.5px solid #EF4444;color:#EF4444;border-radius:8px;padding:8px 16px;font-size:.85rem;font-weight:600">
+                        <i class="fa fa-shield-alt me-1"></i> Admin
+                      </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-container">
+{% for category, message in messages %}
+    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show ck-alert" role="alert">
+        <i class="fa fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' if category == 'danger' else 'info-circle' }} me-2"></i>
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+{% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- Main Content -->
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer class="ck-footer mt-5">
+    <div class="container py-5">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <h5 class="brand-text mb-3">🏷️ CouponKart</h5>
+                <p class="text-muted">India's trusted marketplace to buy and sell unused e-commerce coupons. Save smartly, waste nothing.</p>
+                <div class="social-links mt-3">
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h6 class="footer-heading">Explore</h6>
+                <ul class="footer-links">
+                    <li><a href="{{ url_for('browse') }}">Browse Coupons</a></li>
+                    <li><a href="{{ url_for('sell') }}">Sell a Coupon</a></li>
+                    <li><a href="#">Categories</a></li>
+                    <li><a href="#">Top Brands</a></li>
+                    <li><a href="{{ url_for('contact') }}">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h6 class="footer-heading">Account</h6>
+                <ul class="footer-links">
+                    <li><a href="{{ url_for('register') }}">Register</a></li>
+                    <li><a href="{{ url_for('login') }}">Login</a></li>
+                    <li><a href="{{ url_for('dashboard') if session.user_id else url_for('login') }}">Dashboard</a></li>
+                    <li><a href="{{ url_for('orders') if session.user_id else url_for('login') }}">My Orders</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-4">
+                <h6 class="footer-heading">Newsletter</h6>
+                <p class="text-muted small">Get the hottest deals delivered to your inbox.</p>
+                <form action="/newsletter/subscribe" method="POST" class="ck-newsletter-form">
+                  <div class="input-group ck-newsletter">
+                    <input type="email" name="email" id="newsletterEmail" class="form-control"
+                           placeholder="Enter your email" required autocomplete="email">
+                    <button type="submit" class="btn ck-btn-primary" id="subBtn">
+                      Subscribe
+                    </button>
+                  </div>
+                  <div id="newsletterMsg" style="font-size:.8rem;margin-top:8px;display:none"></div>
+                </form>
+            </div>
+        </div>
+        <!-- Contact Us Section -->
+        <hr class="my-4 border-secondary">
+        <div class="row g-4 py-3">
+            <div class="col-lg-5">
+                <h5 style="color:#fff;font-family:'Space Grotesk',sans-serif;margin-bottom:12px">📬 Contact Us</h5>
+                <p class="text-muted small mb-3">Have a question, issue or feedback? We'd love to hear from you. Fill the form and we'll get back to you shortly.</p>
+                <div class="d-flex flex-column gap-2" style="font-size:.85rem;color:rgba(255,255,255,.6)">
+                    <div><i class="fa fa-envelope me-2" style="color:#FF6B35"></i> support@couponkart.com</div>
+                    <div><i class="fa fa-phone me-2" style="color:#FF6B35"></i> +91 91709 XXXXX</div>
+                    <div><i class="fa fa-map-marker-alt me-2" style="color:#FF6B35"></i> India</div>
+                    <div><i class="fa fa-clock me-2" style="color:#FF6B35"></i> Mon–Sat, 9am – 6pm IST</div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <form id="contactForm" action="/contact" method="POST">
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <input type="text" name="contact_name" class="form-control ck-contact-input"
+                                   placeholder="Your Name" required
+                                   style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:8px;padding:10px 14px;font-size:.88rem">
+                        </div>
+                        <div class="col-md-6">
+                            <input type="email" name="contact_email" class="form-control ck-contact-input"
+                                   placeholder="Your Email" required
+                                   style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:8px;padding:10px 14px;font-size:.88rem">
+                        </div>
+                        <div class="col-12">
+                            <select name="contact_subject" class="form-select"
+                                    style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#aaa;border-radius:8px;padding:10px 14px;font-size:.88rem">
+                                <option value="General Query">General Query</option>
+                                <option value="Coupon Issue">Coupon Issue</option>
+                                <option value="Payment Problem">Payment Problem</option>
+                                <option value="Account Help">Account Help</option>
+                                <option value="Report Fraud">Report Fraud</option>
+                                <option value="Partnership">Partnership / Business</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <textarea name="contact_message" rows="3" placeholder="Describe your query…" required
+                                      style="width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:8px;padding:10px 14px;font-size:.88rem;resize:none;outline:none"></textarea>
+                        </div>
+                        <div class="col-12 d-flex align-items-center gap-3">
+                            <button type="submit" id="contactBtn" class="btn ck-btn-primary px-4" style="font-size:.88rem">
+                                <i class="fa fa-paper-plane me-2"></i>Send Message
+                            </button>
+                            <div id="contactMsg" style="font-size:.82rem;display:none"></div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <hr class="my-4 border-secondary">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <p class="text-muted mb-0 small">© 2025 CouponKart. All rights reserved. Built by Saurabh Singh.</p>
+            <p class="text-muted mb-0 small">Flask • Python • MySQL • Bootstrap</p>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

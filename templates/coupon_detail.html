@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}{{ coupon.title }} – CouponKart{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="ck-breadcrumb"><ol class="breadcrumb mb-2"><li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li><li class="breadcrumb-item"><a href="{{ url_for('browse') }}">Browse</a></li><li class="breadcrumb-item active">{{ coupon.title }}</li></ol></nav>
+  </div>
+</div>
+
+<div class="container py-4">
+  <div class="row g-4">
+    <!-- Image + Quick Info -->
+    <div class="col-lg-5">
+      {% if coupon.image_url %}
+      <img src="{{ coupon.image_url }}" class="img-fluid rounded-3 w-100" style="max-height:340px;object-fit:cover" alt="{{ coupon.title }}">
+      {% else %}
+      <div style="height:300px;background:linear-gradient(135deg,#FF6B35,#FFD166);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:5rem;font-weight:900;color:rgba(255,255,255,.7)">{{ coupon.brand[0] }}</div>
+      {% endif %}
+      <!-- Coupon Code: visible ONLY to buyer (after purchase) or seller -->
+      {% if has_purchased or is_seller %}
+      <div class="coupon-code-box mt-3" title="Click to copy">
+        <div style="font-size:.7rem;color:#999;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">
+          {% if is_seller %}Your Coupon Code{% else %}Your Purchased Code{% endif %}
+        </div>
+        <div class="coupon-code-text">{{ coupon.coupon_code }}</div>
+        <div class="coupon-code-hint">Click to copy to clipboard</div>
+      </div>
+      {% elif session.user_id %}
+      <div style="background:#F8F9FC;border:2px dashed #E5E7EB;border-radius:12px;padding:20px;text-align:center;margin-top:12px">
+        <div style="font-size:2rem;margin-bottom:8px">🔒</div>
+        <div style="font-size:1.3rem;filter:blur(6px);font-weight:800;letter-spacing:4px;color:#999;user-select:none">XXXXXXXXXX</div>
+        <p class="text-muted mt-2 mb-3" style="font-size:.85rem">Purchase this coupon to reveal the code</p>
+        <form action="{{ url_for('add_to_cart', coupon_id=coupon.id) }}" method="POST">
+          <button type="submit" class="btn ck-btn-primary btn-sm px-4">
+            <i class="fa fa-cart-plus me-1"></i> Buy to Unlock Code
+          </button>
+        </form>
+      </div>
+      {% else %}
+      <div style="background:#F8F9FC;border:2px dashed #E5E7EB;border-radius:12px;padding:20px;text-align:center;margin-top:12px">
+        <div style="font-size:2rem;margin-bottom:8px">🔒</div>
+        <div style="font-size:1.3rem;filter:blur(6px);font-weight:800;letter-spacing:4px;color:#999;user-select:none">XXXXXXXXXX</div>
+        <p class="text-muted mt-2 mb-3" style="font-size:.85rem">Log in and purchase to unlock the coupon code</p>
+        <a href="{{ url_for('login') }}" class="btn ck-btn-primary btn-sm px-4">
+          <i class="fa fa-sign-in-alt me-1"></i> Log In to Buy
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Details -->
+    <div class="col-lg-7">
+      <div class="d-flex gap-2 mb-3 flex-wrap">
+        <span class="badge-discount" style="font-size:.85rem;padding:6px 14px">{{ coupon.discount_percent|int }}% OFF</span>
+        <span class="badge-category" style="font-size:.8rem;padding:5px 14px">{{ coupon.category_name }}</span>
+        <span class="badge" style="background:{% if coupon.status=='active'%}#D1FAE5;color:#059669{%elif coupon.status=='sold'%}#DBEAFE;color:#1D4ED8{%else%}#FEE2E2;color:#DC2626{%endif%};border-radius:20px;font-size:.78rem;padding:5px 14px;font-weight:600">{{ coupon.status|capitalize }}</span>
+      </div>
+      <h1 style="font-size:1.8rem;line-height:1.2">{{ coupon.title }}</h1>
+      <p class="text-muted" style="font-size:.9rem">by <strong>{{ coupon.brand }}</strong> &bull; sold by <strong>{{ coupon.seller_name }}</strong></p>
+      <p class="mt-2">{{ coupon.description or 'No description provided.' }}</p>
+
+      <div class="row g-3 my-3">
+        <div class="col-4">
+          <div style="background:#FFF4F0;border-radius:10px;padding:14px;text-align:center">
+            <div style="font-size:1.4rem;font-weight:800;color:#FF6B35;font-family:'Space Grotesk',sans-serif">₹{{ "%.0f"|format(coupon.selling_price) }}</div>
+            <div style="font-size:.72rem;color:#999;margin-top:2px">Selling Price</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div style="background:#F8F9FC;border-radius:10px;padding:14px;text-align:center">
+            <div style="font-size:1.4rem;font-weight:800;color:#6c757d;text-decoration:line-through;font-family:'Space Grotesk',sans-serif">₹{{ "%.0f"|format(coupon.original_price) }}</div>
+            <div style="font-size:.72rem;color:#999;margin-top:2px">Original Value</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div style="background:#F0FFF4;border-radius:10px;padding:14px;text-align:center">
+            <div style="font-size:1.4rem;font-weight:800;color:#10B981;font-family:'Space Grotesk',sans-serif">₹{{ "%.0f"|format(coupon.original_price - coupon.selling_price) }}</div>
+            <div style="font-size:.72rem;color:#999;margin-top:2px">You Save</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mb-2" style="font-size:.88rem;color:#666">
+        <span><i class="fa fa-clock me-1"></i>Expires: <strong>{{ coupon.expiry_date }}</strong></span>
+      </div>
+
+      {% if coupon.status == 'active' %}
+      <div class="d-flex gap-3 mt-4 flex-wrap">
+        {% if session.user_id %}
+          {% if session.user_id != coupon.seller_uid %}
+          <form action="{{ url_for('add_to_cart', coupon_id=coupon.id) }}" method="POST">
+            <button type="submit" class="btn ck-btn-primary px-4 py-3"><i class="fa fa-cart-plus me-2"></i>Add to Cart</button>
+          </form>
+          <button class="wish-btn {% if in_wishlist %}active{% endif %}" data-coupon-id="{{ coupon.id }}" style="font-size:1.3rem;padding:12px 16px;border:2px solid #E5E7EB;border-radius:8px" title="Wishlist">
+            <i class="fa fa-heart"></i>
+          </button>
+          {% else %}
+          <span class="text-muted" style="font-size:.9rem">This is your own listing.</span>
+          {% endif %}
+        {% else %}
+        <a href="{{ url_for('login') }}" class="btn ck-btn-primary px-4 py-3"><i class="fa fa-sign-in-alt me-2"></i>Login to Buy</a>
+        {% endif %}
+      </div>
+      {% elif coupon.status == 'sold' %}
+      <div class="alert alert-info mt-4" style="border-radius:10px;border:none;background:#EFF6FF;color:#1D4ED8">
+        <i class="fa fa-info-circle me-2"></i>This coupon has been sold.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Report -->
+  {% if session.user_id and session.user_id != coupon.seller_uid %}
+  <div class="row mt-3">
+    <div class="col-lg-8">
+      <button class="btn btn-link text-muted p-0" style="font-size:.82rem" data-bs-toggle="collapse" data-bs-target="#reportForm">
+        <i class="fa fa-flag me-1"></i>Report this coupon as fake or invalid
+      </button>
+      <div class="collapse mt-2" id="reportForm">
+        <form action="{{ url_for('report_coupon', coupon_id=coupon.id) }}" method="POST" class="d-flex gap-2">
+          <input type="text" name="reason" class="form-control ck-input" placeholder="Reason for report…" style="font-size:.85rem" required>
+          <button type="submit" class="btn btn-outline-danger" style="font-size:.85rem;border-radius:8px;white-space:nowrap">Submit Report</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Reviews -->
+  <div class="row mt-5">
+    <div class="col-lg-8">
+      <h4 class="mb-4">Reviews</h4>
+      {% if session.user_id %}
+      <div style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:24px;margin-bottom:24px">
+        <h6 class="fw-bold mb-3">Leave a Review</h6>
+        <form action="{{ url_for('add_review', coupon_id=coupon.id) }}" method="POST">
+          <div class="mb-3">
+            <label class="ck-label">Rating</label>
+            <select name="rating" class="form-select" style="width:auto;border-radius:8px">
+              <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+              <option value="4">⭐⭐⭐⭐ Good</option>
+              <option value="3">⭐⭐⭐ Average</option>
+              <option value="2">⭐⭐ Poor</option>
+              <option value="1">⭐ Terrible</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <textarea name="comment" class="form-control ck-input" rows="3" placeholder="Share your experience…"></textarea>
+          </div>
+          <button type="submit" class="btn ck-btn-primary">Submit Review</button>
+        </form>
+      </div>
+      {% endif %}
+      {% for r in reviews %}
+      <div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:18px;margin-bottom:12px">
+        <div class="d-flex justify-content-between align-items-start">
+          <div class="d-flex gap-2 align-items-center">
+            <div class="avatar-sm" style="width:32px;height:32px;font-size:.85rem">{{ r.name[0]|upper }}</div>
+            <strong style="font-size:.9rem">{{ r.name }}</strong>
+          </div>
+          <span class="stars">{{ '⭐' * r.rating }}</span>
+        </div>
+        {% if r.comment %}<p class="mt-2 mb-0 text-muted" style="font-size:.88rem">{{ r.comment }}</p>{% endif %}
+        <div class="text-muted" style="font-size:.75rem;margin-top:8px">{{ r.created_at.strftime('%d %b %Y') }}</div>
+      </div>
+      {% else %}
+      <p class="text-muted">No reviews yet. Be the first!</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

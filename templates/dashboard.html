@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – CouponKart{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <div class="d-flex align-items-center gap-3">
+      <div class="avatar-sm" style="width:52px;height:52px;font-size:1.4rem">{{ user.name[0]|upper }}</div>
+      <div>
+        <h1 class="mb-0" style="font-size:1.6rem">Hello, {{ user.name }}! 👋</h1>
+        <p class="mb-0 mt-1" style="opacity:.6;font-size:.9rem">{{ user.email }} &bull; Member since {{ user.created_at.strftime('%b %Y') }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+  <!-- Stats Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#FFF4F0;color:#FF6B35"><i class="fa fa-shopping-bag"></i></div>
+        <div>
+          <div class="stat-value">{{ total_purchases }}</div>
+          <div class="stat-label">Purchases</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#F0FFF4;color:#10B981"><i class="fa fa-tag"></i></div>
+        <div>
+          <div class="stat-value">{{ total_listings }}</div>
+          <div class="stat-label">Listings</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#EEF2FF;color:#4F46E5"><i class="fa fa-rupee-sign"></i></div>
+        <div>
+          <div class="stat-value">₹{{ "%.0f"|format(total_earned) }}</div>
+          <div class="stat-label">Earned</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#FFFBEB;color:#F59E0B"><i class="fa fa-heart"></i></div>
+        <div>
+          <div class="stat-value">{{ wishlist_count }}</div>
+          <div class="stat-label">Wishlist</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left: Quick Actions + Recent Purchases -->
+    <div class="col-lg-8">
+      <!-- Quick Actions -->
+      <div class="d-flex gap-2 flex-wrap mb-4">
+        <a href="{{ url_for('sell') }}" class="btn ck-btn-primary"><i class="fa fa-plus me-2"></i>List a Coupon</a>
+        <a href="{{ url_for('browse') }}" class="btn ck-btn-outline"><i class="fa fa-search me-2"></i>Browse Deals</a>
+        <a href="{{ url_for('wishlist') }}" class="btn ck-btn-outline"><i class="fa fa-heart me-2"></i>Wishlist</a>
+        <a href="{{ url_for('orders') }}" class="btn ck-btn-outline"><i class="fa fa-box me-2"></i>My Orders</a>
+      </div>
+
+      <!-- Recent Purchases -->
+      <div class="ck-table mb-4">
+        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+          <h6 class="mb-0 fw-bold">Recent Purchases</h6>
+          <a href="{{ url_for('orders') }}" class="text-muted small">View All</a>
+        </div>
+        {% if recent_orders %}
+        <table class="table mb-0">
+          <thead><tr><th>Coupon</th><th>Discount</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for o in recent_orders %}
+          <tr>
+            <td><span class="fw-semibold" style="font-size:.9rem">{{ o.title }}</span></td>
+            <td><span class="badge-discount">{{ o.discount_percent|int }}% OFF</span></td>
+            <td class="fw-bold">₹{{ "%.0f"|format(o.amount) }}</td>
+            <td class="text-muted" style="font-size:.82rem">{{ o.created_at.strftime('%d %b %Y') }}</td>
+            <td><span class="badge" style="background:{% if o.status=='completed'%}#D1FAE5;color:#059669{%else%}#FEE2E2;color:#DC2626{%endif%};border-radius:6px;font-size:.75rem;font-weight:600">{{ o.status|capitalize }}</span></td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="p-4 text-center text-muted">
+          <div style="font-size:2rem">🛒</div>
+          <p class="mt-2 mb-1 fw-semibold">No purchases yet</p>
+          <a href="{{ url_for('browse') }}" class="btn ck-btn-primary btn-sm mt-1">Browse Deals</a>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- My Listings -->
+      <div class="ck-table">
+        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+          <h6 class="mb-0 fw-bold">My Listings</h6>
+          <a href="{{ url_for('sell') }}" class="text-muted small">+ Add New</a>
+        </div>
+        {% if my_listings %}
+        <table class="table mb-0">
+          <thead><tr><th>Title</th><th>Price</th><th>Expiry</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for c in my_listings %}
+          <tr>
+            <td><span class="fw-semibold" style="font-size:.9rem">{{ c.title }}</span></td>
+            <td class="fw-bold">₹{{ "%.0f"|format(c.selling_price) }}</td>
+            <td class="text-muted" style="font-size:.82rem">{{ c.expiry_date }}</td>
+            <td><span class="badge" style="background:{% if c.status=='active'%}#D1FAE5;color:#059669{% elif c.status=='sold'%}#DBEAFE;color:#1D4ED8{%else%}#FEE2E2;color:#DC2626{%endif%};border-radius:6px;font-size:.75rem;font-weight:600">{{ c.status|capitalize }}</span></td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="p-4 text-center text-muted">
+          <div style="font-size:2rem">🏷️</div>
+          <p class="mt-2 mb-1 fw-semibold">No coupons listed yet</p>
+          <a href="{{ url_for('sell') }}" class="btn ck-btn-primary btn-sm mt-1">List a Coupon</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right: Profile & Wallet -->
+    <div class="col-lg-4">
+      <div style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:24px;margin-bottom:16px">
+        <h6 class="fw-bold mb-3">Wallet Balance</h6>
+        <div style="font-size:2.2rem;font-weight:800;color:#FF6B35;font-family:'Space Grotesk',sans-serif">₹{{ "%.2f"|format(user.wallet_balance) }}</div>
+        <p class="text-muted small mt-1 mb-3">Available to spend or withdraw</p>
+        <a href="{{ url_for('wallet') }}" class="btn ck-btn-primary w-100">
+          <i class="fa fa-wallet me-2"></i>Manage Wallet
+        </a>
+      </div>
+      <div style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:24px">
+        <h6 class="fw-bold mb-3">Profile Info</h6>
+        <div class="d-flex flex-column gap-2" style="font-size:.88rem">
+          <div class="d-flex justify-content-between"><span class="text-muted">Name</span><span class="fw-semibold">{{ user.name }}</span></div>
+          <div class="d-flex justify-content-between"><span class="text-muted">Email</span><span class="fw-semibold" style="font-size:.8rem">{{ user.email }}</span></div>
+          <div class="d-flex justify-content-between"><span class="text-muted">Role</span><span class="fw-semibold text-capitalize">{{ user.role }}</span></div>
+          <div class="d-flex justify-content-between"><span class="text-muted">Joined</span><span class="fw-semibold">{{ user.created_at.strftime('%d %b %Y') }}</span></div>
+        </div>
+        <a href="{{ url_for('profile') }}" class="btn ck-btn-outline w-100 mt-3">Edit Profile</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

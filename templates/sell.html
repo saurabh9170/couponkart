@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Sell a Coupon – CouponKart{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1 class="mb-0">List a Coupon for Sale</h1>
+    <p class="mt-1 mb-0" style="opacity:.6">Turn unused coupons into cash</p>
+  </div>
+</div>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:36px">
+        <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="ck-label">Coupon Title *</label>
+              <input type="text" name="title" class="form-control ck-input" placeholder="e.g. Myntra 40% Off on Fashion" required>
+            </div>
+            <div class="col-md-4">
+              <label class="ck-label">Brand *</label>
+              <input type="text" name="brand" class="form-control ck-input" placeholder="e.g. Myntra" required>
+            </div>
+            <div class="col-12">
+              <label class="ck-label">Description</label>
+              <textarea name="description" class="form-control ck-input" rows="3" placeholder="Describe what this coupon offers…"></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="ck-label">Category *</label>
+              <select name="category_id" class="form-select ck-input" required>
+                <option value="">Select Category</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}">{{ cat.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="ck-label">Coupon Code *</label>
+              <input type="text" name="coupon_code" class="form-control ck-input" placeholder="e.g. MYN40OFF" required style="letter-spacing:2px;text-transform:uppercase">
+            </div>
+            <div class="col-md-4">
+              <label class="ck-label">Discount % *</label>
+              <input type="number" name="discount_percent" class="form-control ck-input" placeholder="40" min="1" max="100" required>
+            </div>
+            <div class="col-md-4">
+              <label class="ck-label">Original Value (₹) *</label>
+              <input type="number" name="original_price" class="form-control ck-input" placeholder="500" min="1" step="0.01" required>
+            </div>
+            <div class="col-md-4">
+              <label class="ck-label">Your Selling Price (₹) *</label>
+              <input type="number" name="selling_price" class="form-control ck-input" placeholder="300" min="1" step="0.01" required>
+            </div>
+            <div class="col-md-6">
+              <label class="ck-label">Expiry Date *</label>
+              <input type="date" name="expiry_date" class="form-control ck-input" required min="{{ ''|now if false else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="ck-label">Coupon Image (optional)</label>
+              <input type="file" name="image" class="form-control ck-input" accept="image/*">
+            </div>
+            <div class="col-12 pt-2">
+              <button type="submit" class="btn ck-btn-primary px-5 py-3">List Coupon for Sale</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

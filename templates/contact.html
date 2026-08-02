@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Contact Us – CouponKart{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="ck-breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item active">Contact Us</li>
+      </ol>
+    </nav>
+    <h1 class="mb-0">Contact Us</h1>
+    <p class="mt-1 mb-0" style="opacity:.6">We're here to help — reach out anytime</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-5">
+
+    <!-- Left: Info Cards -->
+    <div class="col-lg-4">
+      <div class="d-flex flex-column gap-3">
+        {% for card in [
+          ('📧', 'Email Support', '0101saurabh2003@gmail.com', 'We reply within 24 hours'),
+          ('📞', 'Phone', '+91 9170947257', 'Mon–Sat, 9am – 6pm IST'),
+          ('📍', 'Location', 'India', 'Serving all across India'),
+          ('⏰', 'Working Hours', 'Mon – Sat', '9:00 AM to 6:00 PM IST'),
+        ] %}
+        <div style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:20px 22px;display:flex;gap:16px;align-items:flex-start">
+          <div style="font-size:1.6rem;flex-shrink:0">{{ card[0] }}</div>
+          <div>
+            <div class="fw-bold" style="font-size:.92rem;margin-bottom:2px">{{ card[1] }}</div>
+            <div style="font-size:.88rem;color:#FF6B35;font-weight:600">{{ card[2] }}</div>
+            <div class="text-muted" style="font-size:.78rem;margin-top:2px">{{ card[3] }}</div>
+          </div>
+        </div>
+        {% endfor %}
+
+        <!-- FAQ hint -->
+        <div style="background:linear-gradient(135deg,#FF6B35,#FFD166);border-radius:14px;padding:20px 22px;color:#fff">
+          <div style="font-size:1.4rem;margin-bottom:8px">💡</div>
+          <div class="fw-bold" style="font-size:.92rem;margin-bottom:4px">Quick Tip</div>
+          <p style="font-size:.82rem;margin:0;opacity:.9">
+            For faster help, mention your Order ID or Coupon Code in your message.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Contact Form -->
+    <div class="col-lg-8">
+      <div style="background:#fff;border:1px solid #E5E7EB;border-radius:16px;padding:36px">
+        <h4 class="fw-bold mb-1">Send Us a Message</h4>
+        <p class="text-muted mb-4" style="font-size:.9rem">Fill out the form and our team will get back to you within 24 hours.</p>
+
+        <form id="contactPageForm" action="{{ url_for('contact') }}" method="POST">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="ck-label">Your Name *</label>
+              <input type="text" name="contact_name" class="form-control ck-input"
+                     placeholder="Saurabh Singh" required
+                     value="{{ session.user_name if session.user_id else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="ck-label">Email Address *</label>
+              <input type="email" name="contact_email" class="form-control ck-input"
+                     placeholder="you@example.com" required>
+            </div>
+            <div class="col-12">
+              <label class="ck-label">Subject</label>
+              <select name="contact_subject" class="form-select ck-input">
+                <option value="General Query">General Query</option>
+                <option value="Coupon Issue">Coupon Issue</option>
+                <option value="Payment Problem">Payment Problem</option>
+                <option value="Account Help">Account Help</option>
+                <option value="Report Fraud">Report Fraud</option>
+                <option value="Partnership">Partnership / Business</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="ck-label">Your Message *</label>
+              <textarea name="contact_message" class="form-control ck-input" rows="5"
+                        placeholder="Describe your issue or question in detail…" required></textarea>
+            </div>
+            <div class="col-12 d-flex align-items-center gap-3 pt-1">
+              <button type="submit" id="contactPageBtn" class="btn ck-btn-primary px-5 py-3" style="font-size:.95rem">
+                <i class="fa fa-paper-plane me-2"></i>Send Message
+              </button>
+              <div id="contactPageMsg" style="font-size:.85rem;display:none"></div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('contactPageForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn    = document.getElementById('contactPageBtn');
+  const msgBox = document.getElementById('contactPageMsg');
+
+  btn.disabled  = true;
+  btn.innerHTML = '<i class="fa fa-spinner fa-spin me-2"></i>Sending…';
+
+  try {
+    const res  = await fetch('/contact', {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      body: new URLSearchParams(new FormData(this))
+    });
+    const json = await res.json();
+    msgBox.style.display = 'block';
+    if (json.success) {
+      msgBox.style.color   = '#10B981';
+      msgBox.innerHTML     = '✓ ' + json.message;
+      btn.innerHTML        = '✓ Message Sent!';
+      btn.style.background = '#10B981';
+      this.reset();
+    } else {
+      msgBox.style.color = '#EF4444';
+      msgBox.textContent = json.message;
+      btn.disabled       = false;
+      btn.innerHTML      = '<i class="fa fa-paper-plane me-2"></i>Send Message';
+    }
+  } catch {
+    msgBox.style.display = 'block';
+    msgBox.style.color   = '#EF4444';
+    msgBox.textContent   = 'Something went wrong. Please try again.';
+    btn.disabled         = false;
+    btn.innerHTML        = '<i class="fa fa-paper-plane me-2"></i>Send Message';
+  }
+});
+</script>
+{% endblock %}

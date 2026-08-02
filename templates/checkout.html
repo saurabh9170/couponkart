@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Checkout – CouponKart{% endblock %}
+{% block content %}
+<div class="page-header"><div class="container"><h1 class="mb-0">Checkout</h1></div></div>
+<div class="container py-4">
+  <div class="row g-4 justify-content-center">
+    <div class="col-lg-7">
+      <div style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:28px;margin-bottom:16px">
+        <h5 class="fw-bold mb-3">Items in Order</h5>
+        {% for item in items %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <span class="fw-semibold" style="font-size:.9rem">{{ item.title }}</span>
+          <span class="fw-bold" style="color:#FF6B35">₹{{ "%.0f"|format(item.selling_price) }}</span>
+        </div>
+        {% endfor %}
+        <div class="d-flex justify-content-between mt-3">
+          <strong>Total</strong>
+          <strong style="font-size:1.2rem;color:#FF6B35;font-family:'Space Grotesk',sans-serif">₹{{ "%.0f"|format(total) }}</strong>
+        </div>
+      </div>
+      <form method="POST">
+        <div style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:28px">
+          <h5 class="fw-bold mb-3">Payment Method</h5>
+          <div class="d-flex flex-column gap-3">
+            <label style="border:2px solid #E5E7EB;border-radius:10px;padding:14px 18px;cursor:pointer;display:flex;align-items:center;gap:12px" onclick="this.style.borderColor='#FF6B35'">
+              <input type="radio" name="payment_method" value="wallet" class="form-check-input mt-0" {% if wallet >= total %}checked{% else %}disabled{% endif %}>
+              <div>
+                <div class="fw-bold" style="font-size:.9rem">💼 Wallet (₹{{ "%.2f"|format(wallet) }})</div>
+                <div class="text-muted" style="font-size:.78rem">{% if wallet < total %}Insufficient balance{% else %}Available{% endif %}</div>
+              </div>
+            </label>
+            <label style="border:2px solid #E5E7EB;border-radius:10px;padding:14px 18px;cursor:pointer;display:flex;align-items:center;gap:12px">
+              <input type="radio" name="payment_method" value="card" class="form-check-input mt-0" {% if wallet < total %}checked{% endif %}>
+              <div>
+                <div class="fw-bold" style="font-size:.9rem">💳 Credit / Debit Card</div>
+                <div class="text-muted" style="font-size:.78rem">Visa, Mastercard, RuPay</div>
+              </div>
+            </label>
+            <label style="border:2px solid #E5E7EB;border-radius:10px;padding:14px 18px;cursor:pointer;display:flex;align-items:center;gap:12px">
+              <input type="radio" name="payment_method" value="upi" class="form-check-input mt-0">
+              <div>
+                <div class="fw-bold" style="font-size:.9rem">📱 UPI</div>
+                <div class="text-muted" style="font-size:.78rem">GPay, PhonePe, Paytm</div>
+              </div>
+            </label>
+          </div>
+          <button type="submit" class="btn ck-btn-primary w-100 py-3 mt-4" style="font-size:1rem">
+            <i class="fa fa-lock me-2"></i>Pay ₹{{ "%.0f"|format(total) }} Securely
+          </button>
+          <p class="text-center text-muted mt-2" style="font-size:.78rem"><i class="fa fa-shield-alt me-1"></i>Payments are 100% secure and encrypted</p>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Secure Payment – CouponKart{% endblock %}
+{% block content %}
+
+<div style="min-height:calc(100vh - 66px);background:var(--ck-dark);display:flex;align-items:center;justify-content:center;padding:40px 16px;position:relative">
+  <div style="position:absolute;inset:0;background:radial-gradient(circle at 40% 40%,rgba(255,107,53,.18) 0%,transparent 55%);pointer-events:none"></div>
+
+  <div style="background:#fff;border-radius:20px;padding:40px;width:100%;max-width:480px;position:relative;z-index:1;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+
+    <!-- Header -->
+    <div class="text-center mb-4">
+      <div style="font-size:2.5rem;margin-bottom:8px">🔐</div>
+      <h3 style="font-family:'Space Grotesk',sans-serif;margin-bottom:4px">Secure Payment</h3>
+      <p class="text-muted" style="font-size:.88rem">Powered by Razorpay — India's most trusted payment gateway</p>
+    </div>
+
+    <!-- Amount display -->
+    <div style="background:linear-gradient(135deg,#FFF4F0,#fff);border:2px solid #FFDDD2;border-radius:14px;padding:20px;text-align:center;margin-bottom:24px">
+      <div style="font-size:.78rem;text-transform:uppercase;letter-spacing:1px;color:#999;margin-bottom:4px">
+        {% if purpose == 'wallet_deposit' %}Amount to Add{% else %}Order Total{% endif %}
+      </div>
+      <div style="font-size:2.4rem;font-weight:800;color:#FF6B35;font-family:'Space Grotesk',sans-serif">₹{{ "%.0f"|format(amount_display) }}</div>
+      <div style="font-size:.8rem;color:#999;margin-top:4px">Order ID: {{ order_id }}</div>
+    </div>
+
+    <!-- What you're paying for -->
+    <div style="background:#F8F9FC;border-radius:10px;padding:14px 18px;margin-bottom:24px;font-size:.85rem">
+      {% if purpose == 'wallet_deposit' %}
+      <div class="d-flex align-items-center gap-2"><span style="font-size:1.1rem">💼</span><span>Adding money to your CouponKart wallet</span></div>
+      {% else %}
+      <div class="d-flex align-items-center gap-2"><span style="font-size:1.1rem">🏷️</span><span>Purchasing coupon(s) from CouponKart</span></div>
+      {% endif %}
+    </div>
+
+    <!-- Accepted payment methods -->
+    <div class="d-flex gap-2 justify-content-center flex-wrap mb-4">
+      {% for method in ['UPI', 'Cards', 'NetBanking', 'Wallets', 'EMI'] %}
+      <span style="background:#F0FFF4;color:#059669;border-radius:6px;font-size:.72rem;font-weight:600;padding:4px 10px;border:1px solid #A7F3D0">{{ method }}</span>
+      {% endfor %}
+    </div>
+
+    <!-- Pay button -->
+    <button id="payBtn" onclick="openRazorpay()"
+            class="btn ck-btn-primary w-100 py-3"
+            style="font-size:1.05rem;border-radius:12px">
+      <i class="fa fa-lock me-2"></i>Pay ₹{{ "%.0f"|format(amount_display) }} Securely
+    </button>
+
+    <p class="text-center text-muted mt-3 mb-0" style="font-size:.75rem">
+      <i class="fa fa-shield-alt me-1"></i>256-bit SSL encrypted • PCI DSS compliant
+    </p>
+
+    <div class="text-center mt-3">
+      <a href="{{ url_for('wallet') if purpose == 'wallet_deposit' else url_for('checkout') }}"
+         style="font-size:.82rem;color:#999;text-decoration:none">
+        ← Cancel and go back
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden form to submit payment verification -->
+<form id="verifyForm" action="{{ callback_url }}" method="POST" style="display:none">
+  <input type="hidden" name="razorpay_order_id"   id="rzp_order_id">
+  <input type="hidden" name="razorpay_payment_id" id="rzp_payment_id">
+  <input type="hidden" name="razorpay_signature"  id="rzp_signature">
+  <input type="hidden" name="purpose"             value="{{ purpose }}">
+</form>
+
+{% endblock %}
+
+{% block scripts %}
+<!-- Official Razorpay Checkout Script -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+function openRazorpay() {
+  document.getElementById('payBtn').disabled = true;
+  document.getElementById('payBtn').innerHTML = '<i class="fa fa-spinner fa-spin me-2"></i>Opening Payment…';
+
+  var options = {
+    key:         '{{ razorpay_key }}',
+    amount:      {{ amount }},
+    currency:    '{{ currency }}',
+    name:        'CouponKart',
+    description: '{% if purpose == "wallet_deposit" %}Wallet Top-Up{% else %}Coupon Purchase{% endif %}',
+    order_id:    '{{ order_id }}',
+    image:       'https://via.placeholder.com/150x50/FF6B35/FFFFFF?text=CouponKart',
+    prefill: {
+      name:  '{{ name }}',
+    },
+    theme: {
+      color: '#FF6B35'
+    },
+    modal: {
+      ondismiss: function() {
+        document.getElementById('payBtn').disabled = false;
+        document.getElementById('payBtn').innerHTML = '<i class="fa fa-lock me-2"></i>Pay ₹{{ "%.0f"|format(amount_display) }} Securely';
+      }
+    },
+    handler: function(response) {
+      // Payment successful — submit to our verify endpoint
+      document.getElementById('rzp_order_id').value   = response.razorpay_order_id;
+      document.getElementById('rzp_payment_id').value = response.razorpay_payment_id;
+      document.getElementById('rzp_signature').value  = response.razorpay_signature;
+      document.getElementById('verifyForm').submit();
+    }
+  };
+
+  var rzp = new Razorpay(options);
+
+  rzp.on('payment.failed', function(response) {
+    document.getElementById('payBtn').disabled = false;
+    document.getElementById('payBtn').innerHTML = '<i class="fa fa-lock me-2"></i>Pay ₹{{ "%.0f"|format(amount_display) }} Securely';
+    alert('Payment failed: ' + response.error.description + '\nPlease try again.');
+  });
+
+  rzp.open();
+}
+</script>
+{% endblock %}

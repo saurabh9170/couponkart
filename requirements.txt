@@ -1,0 +1,6 @@
+Flask==3.0.0
+Flask-MySQLdb==1.0.1
+Werkzeug==3.0.1
+mysqlclient==2.2.4
+Flask-Mail==0.10.0
+requests==2.31.0

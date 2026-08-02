@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Manage Users – Admin{% endblock %}
+{% block content %}
+<div style="display:flex;min-height:calc(100vh - 66px)">
+  <div class="admin-sidebar" style="width:220px;flex-shrink:0">
+    <div class="brand-text mb-4" style="color:#FFD166;font-size:1.1rem;padding:4px 14px">⚙️ Admin Panel</div>
+    <a href="{{ url_for('admin') }}" class="admin-nav-link"><i class="fa fa-tachometer-alt"></i> Dashboard</a>
+    <a href="{{ url_for('admin_users') }}" class="admin-nav-link active"><i class="fa fa-users"></i> Users</a>
+    <a href="{{ url_for('admin_coupons') }}" class="admin-nav-link"><i class="fa fa-tags"></i> Coupons</a>
+    <a href="{{ url_for('admin_subscribers') }}" class="admin-nav-link"><i class="fa fa-envelope"></i> Subscribers</a>
+    <a href="{{ url_for('admin_contacts') }}" class="admin-nav-link"><i class="fa fa-headset"></i> Contact Queries</a>
+    <a href="{{ url_for('admin_withdrawals') }}" class="admin-nav-link"><i class="fa fa-money-bill-wave"></i> Withdrawals</a>
+    <a href="{{ url_for('index') }}" class="admin-nav-link mt-4"><i class="fa fa-home"></i> Back to Site</a>
+  </div>
+  <div style="flex:1;padding:32px;background:#F8F9FC;overflow-x:auto">
+    <h2 class="mb-4">Manage Users <span class="text-muted" style="font-size:1rem">({{ users|length }})</span></h2>
+    <div class="ck-table">
+      <table class="table mb-0">
+        <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Wallet</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for u in users %}
+        <tr>
+          <td style="color:#999;font-size:.8rem">{{ u.id }}</td>
+          <td><div class="d-flex align-items-center gap-2"><div class="avatar-sm" style="width:28px;height:28px;font-size:.75rem">{{ u.name[0]|upper }}</div><span class="fw-semibold" style="font-size:.88rem">{{ u.name }}</span></div></td>
+          <td style="font-size:.82rem;color:#666">{{ u.email }}</td>
+          <td><span class="badge" style="background:{% if u.role=='admin'%}#FEE2E2;color:#DC2626{%else%}#EEF2FF;color:#4F46E5{%endif%};border-radius:6px;font-size:.72rem;font-weight:600">{{ u.role }}</span></td>
+          <td style="font-size:.88rem">₹{{ "%.2f"|format(u.wallet_balance) }}</td>
+          <td style="font-size:.8rem;color:#666">{{ u.created_at.strftime('%d %b %Y') }}</td>
+          <td><span style="font-size:.78rem;font-weight:600;color:{% if u.is_active %}#059669{% else %}#DC2626{% endif %}">{{ 'Active' if u.is_active else 'Blocked' }}</span></td>
+          <td>
+            {% if u.role != 'admin' %}
+            <form action="{{ url_for('admin_toggle_user', user_id=u.id) }}" method="POST">
+              <button type="submit" class="btn btn-sm" style="font-size:.75rem;border:1px solid #E5E7EB;border-radius:6px;padding:4px 10px">
+                {{ 'Block' if u.is_active else 'Unblock' }}
+              </button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

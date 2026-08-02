@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}My Wishlist – CouponKart{% endblock %}
+{% block content %}
+<div class="page-header"><div class="container"><h1 class="mb-0">My Wishlist</h1></div></div>
+<div class="container py-4">
+  {% if items %}
+  <div class="row g-3">
+    {% for item in items %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <div class="coupon-card">
+        <div class="coupon-card-img-placeholder" style="font-size:2rem;font-weight:900;color:#fff">{{ item.brand[0] if item.brand else '?' }}</div>
+        <div class="coupon-card-body">
+          <span class="badge-discount">{{ item.discount_percent|int }}% OFF</span>
+          <div class="coupon-title mt-2">{{ item.title }}</div>
+          <div class="coupon-brand">{{ item.brand }}</div>
+          <div class="d-flex justify-content-between align-items-end mt-auto pt-2">
+            <div>
+              <div class="coupon-price">₹{{ "%.0f"|format(item.selling_price) }}</div>
+              <div class="coupon-expiry"><i class="fa fa-clock me-1"></i>{{ item.expiry_date }}</div>
+            </div>
+            <span class="badge" style="background:{% if item.status=='active'%}#D1FAE5;color:#059669{%else%}#FEE2E2;color:#DC2626{%endif%};border-radius:6px;font-size:.7rem;padding:4px 8px">{{ item.status|capitalize }}</span>
+          </div>
+          <div class="d-flex gap-2 mt-3">
+            <a href="{{ url_for('coupon_detail', coupon_id=item.coupon_id) }}" class="btn ck-btn-primary flex-fill" style="font-size:.82rem;padding:7px">View Deal</a>
+            <form action="{{ url_for('toggle_wishlist', coupon_id=item.coupon_id) }}" method="POST">
+              <button type="submit" class="btn" style="border:1.5px solid #E5E7EB;border-radius:8px;padding:7px 12px;color:#EF4444;font-size:.9rem" title="Remove from wishlist"><i class="fa fa-heart-broken"></i></button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <div style="font-size:4rem">❤️</div>
+    <h3 class="mt-3">Your wishlist is empty</h3>
+    <p class="text-muted">Save coupons you like and come back later.</p>
+    <a href="{{ url_for('browse') }}" class="btn ck-btn-primary mt-2">Browse Deals</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

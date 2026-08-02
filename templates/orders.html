@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}My Orders – CouponKart{% endblock %}
+{% block content %}
+<div class="page-header"><div class="container"><h1 class="mb-0">My Orders</h1></div></div>
+<div class="container py-4">
+  {% if orders %}
+  <div class="d-flex flex-column gap-3">
+    {% for o in orders %}
+    <div style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:24px">
+      <div class="row align-items-center g-3">
+        <div class="col-auto">
+          <div style="width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,#FF6B35,#FFD166);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:900;color:#fff">
+            {{ o.brand[0] if o.brand else '?' }}
+          </div>
+        </div>
+        <div class="col">
+          <div class="fw-bold" style="font-size:1rem">{{ o.title }}</div>
+          <div class="text-muted" style="font-size:.82rem">{{ o.brand }} &bull; {{ o.discount_percent|int }}% OFF &bull; Order #{{ o.id }}</div>
+          <div class="text-muted" style="font-size:.78rem;margin-top:4px"><i class="fa fa-calendar me-1"></i>{{ o.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+        </div>
+        <div class="col-md-3 text-md-center">
+          <div class="coupon-code-box" style="padding:10px 14px">
+            <div style="font-size:.65rem;color:#999;margin-bottom:3px">Coupon Code</div>
+            <div class="coupon-code-text" style="font-size:1rem;letter-spacing:3px">{{ o.coupon_code }}</div>
+            <div class="coupon-code-hint" style="font-size:.7rem">Click to copy</div>
+          </div>
+        </div>
+        <div class="col-md-2 text-md-end">
+          <div style="font-size:1.2rem;font-weight:800;color:#FF6B35;font-family:'Space Grotesk',sans-serif">₹{{ "%.0f"|format(o.amount) }}</div>
+          <span class="badge" style="background:{% if o.status=='completed'%}#D1FAE5;color:#059669{%else%}#FEE2E2;color:#DC2626{%endif%};border-radius:6px;font-size:.72rem;font-weight:600;padding:4px 10px">{{ o.status|capitalize }}</span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <div style="font-size:4rem">📦</div>
+    <h3 class="mt-3">No orders yet</h3>
+    <p class="text-muted">Start browsing to find your first deal!</p>
+    <a href="{{ url_for('browse') }}" class="btn ck-btn-primary mt-2">Browse Deals</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

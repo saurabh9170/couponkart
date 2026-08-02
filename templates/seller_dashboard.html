@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Seller Dashboard – CouponKart{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1 class="mb-0">Seller Dashboard</h1>
+    <p class="mt-1 mb-0" style="opacity:.6">Manage your coupon listings and track earnings</p>
+  </div>
+</div>
+<div class="container py-4">
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#F0FFF4;color:#10B981"><i class="fa fa-tag"></i></div>
+        <div><div class="stat-value">{{ active_count }}</div><div class="stat-label">Active Listings</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#EEF2FF;color:#4F46E5"><i class="fa fa-check-circle"></i></div>
+        <div><div class="stat-value">{{ sold_count }}</div><div class="stat-label">Coupons Sold</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#FFF4F0;color:#FF6B35"><i class="fa fa-rupee-sign"></i></div>
+        <div><div class="stat-value">₹{{ "%.0f"|format(total_revenue) }}</div><div class="stat-label">Total Earned</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">My Listings</h5>
+    <a href="{{ url_for('sell') }}" class="btn ck-btn-primary"><i class="fa fa-plus me-2"></i>Add New Coupon</a>
+  </div>
+
+  {% if listings %}
+  <div class="ck-table">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>Coupon</th>
+          <th>Category</th>
+          <th>Discount</th>
+          <th>Selling Price</th>
+          <th>Expiry</th>
+          <th>Sales</th>
+          <th>Revenue</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for c in listings %}
+      <tr>
+        <td>
+          <div class="fw-semibold" style="font-size:.88rem;max-width:180px">{{ c.title }}</div>
+          <div class="text-muted" style="font-size:.75rem">{{ c.brand }}</div>
+        </td>
+        <td><span class="badge-category">{{ c.category_name }}</span></td>
+        <td><span class="badge-discount">{{ c.discount_percent|int }}% OFF</span></td>
+        <td class="fw-bold" style="color:#FF6B35">₹{{ "%.0f"|format(c.selling_price) }}</td>
+        <td style="font-size:.82rem;color:#666">{{ c.expiry_date }}</td>
+        <td style="font-size:.88rem">{{ c.total_sales }}</td>
+        <td style="font-size:.88rem;font-weight:600">₹{{ "%.0f"|format(c.revenue) }}</td>
+        <td>
+          <span class="badge" style="
+            background:{% if c.status=='active' %}#D1FAE5;color:#059669
+            {% elif c.status=='sold' %}#DBEAFE;color:#1D4ED8
+            {% else %}#FEE2E2;color:#DC2626{% endif %};
+            border-radius:6px;font-size:.72rem;font-weight:600;padding:4px 10px">
+            {{ c.status|capitalize }}
+          </span>
+        </td>
+        <td>
+          <div class="d-flex gap-1">
+            <a href="{{ url_for('coupon_detail', coupon_id=c.id) }}" class="btn btn-sm" style="border:1px solid #E5E7EB;border-radius:6px;padding:4px 10px;font-size:.75rem" title="View"><i class="fa fa-eye"></i></a>
+            {% if c.status != 'sold' %}
+            <a href="{{ url_for('edit_coupon', coupon_id=c.id) }}" class="btn btn-sm" style="border:1px solid #E5E7EB;border-radius:6px;padding:4px 10px;font-size:.75rem" title="Edit"><i class="fa fa-edit"></i></a>
+            <form action="{{ url_for('delete_coupon', coupon_id=c.id) }}" method="POST" onsubmit="return confirm('Delete this listing?')">
+              <button type="submit" class="btn btn-sm" style="border:1px solid #FECACA;color:#DC2626;border-radius:6px;padding:4px 10px;font-size:.75rem" title="Delete"><i class="fa fa-trash"></i></button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5" style="background:#fff;border:1px solid #E5E7EB;border-radius:14px">
+    <div style="font-size:3.5rem">🏷️</div>
+    <h4 class="mt-3">No listings yet</h4>
+    <p class="text-muted">Start earning by listing your unused coupons.</p>
+    <a href="{{ url_for('sell') }}" class="btn ck-btn-primary mt-1">List Your First Coupon</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

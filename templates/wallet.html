@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}My Wallet – CouponKart{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="ck-breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+        <li class="breadcrumb-item active">Wallet</li>
+      </ol>
+    </nav>
+    <h1 class="mb-0">My Wallet</h1>
+    <p class="mt-1 mb-0" style="opacity:.6">Manage your earnings, deposits and withdrawals</p>
+  </div>
+</div>
+
+<div class="container py-4">
+  <div class="row g-4">
+
+    <!-- LEFT: Balance + Actions -->
+    <div class="col-lg-5">
+
+      <!-- Balance Card -->
+      <div style="background:linear-gradient(135deg,#FF6B35,#FF8C42);border-radius:18px;padding:32px;color:#fff;margin-bottom:20px">
+        <div style="font-size:.82rem;opacity:.85;text-transform:uppercase;letter-spacing:1px">Available Balance</div>
+        <div style="font-size:2.6rem;font-weight:800;font-family:'Space Grotesk',sans-serif;margin:6px 0">₹{{ "%.2f"|format(balance) }}</div>
+        {% if pending_withdrawal > 0 %}
+        <div style="font-size:.82rem;opacity:.85"><i class="fa fa-clock me-1"></i> ₹{{ "%.0f"|format(pending_withdrawal) }} pending withdrawal</div>
+        {% endif %}
+        <div class="d-flex gap-2 mt-3">
+          <span style="background:rgba(255,255,255,.2);border-radius:20px;padding:4px 14px;font-size:.78rem">💼 CouponKart Wallet</span>
+        </div>
+      </div>
+
+      <!-- Tabs: Deposit / Withdraw -->
+      <div style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:6px;margin-bottom:20px">
+        <div class="d-flex gap-1">
+          <button class="btn flex-fill" id="tabDeposit" onclick="switchTab('deposit')"
+                  style="border-radius:10px;font-weight:600;font-size:.88rem;padding:10px;background:#FF6B35;color:#fff;border:none">
+            <i class="fa fa-arrow-down me-1"></i> Deposit
+          </button>
+          <button class="btn flex-fill" id="tabWithdraw" onclick="switchTab('withdraw')"
+                  style="border-radius:10px;font-weight:600;font-size:.88rem;padding:10px;background:transparent;color:#666;border:none">
+            <i class="fa fa-arrow-up me-1"></i> Withdraw
+          </button>
+        </div>
+      </div>
+
+      <!-- DEPOSIT FORM -->
+      <div id="depositPanel" style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:28px">
+        <h6 class="fw-bold mb-1">Add Money to Wallet</h6>
+        <p class="text-muted mb-3" style="font-size:.85rem">Demo payment — instantly credited (no real gateway connected)</p>
+
+        <form action="{{ url_for('wallet_topup') }}" method="POST">
+          <div class="d-flex gap-2 flex-wrap mb-3">
+            {% for amt in [100, 500, 1000, 2000] %}
+            <button type="button" class="quick-amt btn btn-outline-secondary btn-sm" data-amt="{{ amt }}"
+                    style="border-radius:8px;font-size:.82rem">₹{{ amt }}</button>
+            {% endfor %}
+          </div>
+          <label class="ck-label">Amount (₹)</label>
+          <input type="number" name="amount" id="depositAmount" class="form-control ck-input mb-3"
+                 placeholder="Enter amount" min="1" max="50000" step="1" required>
+          <button type="submit" class="btn ck-btn-primary w-100 py-3">
+            <i class="fa fa-wallet me-2"></i>Add Money
+          </button>
+          <p class="text-muted text-center mt-2 mb-0" style="font-size:.75rem">Max ₹50,000 per transaction</p>
+        </form>
+      </div>
+
+      <!-- WITHDRAW FORM -->
+      <div id="withdrawPanel" style="background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:28px;display:none">
+        <h6 class="fw-bold mb-1">Withdraw to Bank / UPI</h6>
+        <p class="text-muted mb-3" style="font-size:.85rem">Requests are reviewed and processed within 2–3 business days</p>
+
+        <form action="{{ url_for('wallet_withdraw') }}" method="POST">
+          <label class="ck-label">Amount (₹)</label>
+          <input type="number" name="amount" class="form-control ck-input mb-3"
+                 placeholder="Min ₹100" min="100" max="{{ balance }}" step="1" required>
+
+          <label class="ck-label">Withdrawal Method</label>
+          <div class="d-flex gap-2 mb-3">
+            <label style="flex:1;border:1.5px solid #E5E7EB;border-radius:10px;padding:10px;cursor:pointer;display:flex;align-items:center;gap:8px" onclick="toggleMethod('upi')">
+              <input type="radio" name="method" value="upi" id="methodUpi" checked>
+              <span style="font-size:.85rem;font-weight:600">📱 UPI</span>
+            </label>
+            <label style="flex:1;border:1.5px solid #E5E7EB;border-radius:10px;padding:10px;cursor:pointer;display:flex;align-items:center;gap:8px" onclick="toggleMethod('bank')">
+              <input type="radio" name="method" value="bank" id="methodBank">
+              <span style="font-size:.85rem;font-weight:600">🏦 Bank</span>
+            </label>
+          </div>
+
+          <!-- UPI fields -->
+          <div id="upiFields">
+            <label class="ck-label">UPI ID</label>
+            <input type="text" name="upi_id" class="form-control ck-input mb-3" placeholder="yourname@upi">
+          </div>
+
+          <!-- Bank fields -->
+          <div id="bankFields" style="display:none">
+            <label class="ck-label">Account Holder Name</label>
+            <input type="text" name="bank_account_name" class="form-control ck-input mb-2" placeholder="Full name as per bank">
+            <label class="ck-label">Account Number</label>
+            <input type="text" name="bank_account_number" class="form-control ck-input mb-2" placeholder="Account number">
+            <label class="ck-label">IFSC Code</label>
+            <input type="text" name="bank_ifsc" class="form-control ck-input mb-3" placeholder="e.g. SBIN0001234" style="text-transform:uppercase">
+          </div>
+
+          <button type="submit" class="btn w-100 py-3" style="background:#1A1A2E;color:#fff;border-radius:8px;font-weight:700;font-family:'Space Grotesk',sans-serif">
+            <i class="fa fa-paper-plane me-2"></i>Request Withdrawal
+          </button>
+          <p class="text-muted text-center mt-2 mb-0" style="font-size:.75rem">Amount will be held from balance until processed</p>
+        </form>
+      </div>
+    </div>
+
+    <!-- RIGHT: Transaction History -->
+    <div class="col-lg-7">
+
+      <!-- Withdrawal Requests -->
+      {% if withdrawals %}
+      <div class="ck-table mb-4">
+        <div class="p-3 border-bottom">
+          <h6 class="mb-0 fw-bold">Withdrawal Requests</h6>
+        </div>
+        <table class="table mb-0">
+          <thead><tr><th>Date</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for w in withdrawals %}
+          <tr>
+            <td style="font-size:.82rem;color:#666">{{ w.created_at.strftime('%d %b %Y') }}</td>
+            <td style="font-size:.85rem">{{ '📱 UPI' if w.method == 'upi' else '🏦 Bank' }}</td>
+            <td class="fw-bold">₹{{ "%.0f"|format(w.amount) }}</td>
+            <td>
+              <span class="badge" style="
+                background:{% if w.status=='pending' %}#FFF4F0;color:#FF6B35
+                {% elif w.status=='approved' %}#D1FAE5;color:#059669
+                {% else %}#FEE2E2;color:#DC2626{% endif %};
+                border-radius:6px;font-size:.72rem;font-weight:600;padding:4px 10px">
+                {{ w.status|capitalize }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      <!-- Transaction History -->
+      <div class="ck-table">
+        <div class="p-3 border-bottom">
+          <h6 class="mb-0 fw-bold">Transaction History</h6>
+        </div>
+        {% if transactions %}
+        <table class="table mb-0">
+          <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for t in transactions %}
+          <tr>
+            <td style="font-size:.8rem;color:#666">{{ t.created_at.strftime('%d %b, %I:%M %p') }}</td>
+            <td>
+              {% if t.type == 'deposit' %}
+                <span style="color:#10B981;font-size:.85rem"><i class="fa fa-arrow-down me-1"></i>Deposit</span>
+              {% elif t.type == 'withdrawal' %}
+                <span style="color:#EF4444;font-size:.85rem"><i class="fa fa-arrow-up me-1"></i>Withdrawal</span>
+              {% elif t.type == 'sale_credit' %}
+                <span style="color:#4F46E5;font-size:.85rem"><i class="fa fa-tag me-1"></i>Sale Credit</span>
+              {% else %}
+                <span style="color:#FF6B35;font-size:.85rem"><i class="fa fa-shopping-cart me-1"></i>Purchase</span>
+              {% endif %}
+            </td>
+            <td style="font-size:.82rem;color:#666;max-width:200px">{{ t.description }}</td>
+            <td class="fw-bold" style="font-size:.9rem;color:{% if t.type in ['deposit','sale_credit'] %}#10B981{% else %}#DC2626{% endif %}">
+              {% if t.type in ['deposit','sale_credit'] %}+{% else %}-{% endif %}₹{{ "%.0f"|format(t.amount) }}
+            </td>
+            <td>
+              <span class="badge" style="
+                background:{% if t.status=='completed' %}#D1FAE5;color:#059669
+                {% elif t.status=='pending' %}#FFF4F0;color:#FF6B35
+                {% else %}#FEE2E2;color:#DC2626{% endif %};
+                border-radius:6px;font-size:.7rem;font-weight:600;padding:3px 8px">
+                {{ t.status|capitalize }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="p-5 text-center text-muted">
+          <div style="font-size:2.5rem">💳</div>
+          <p class="mt-2 mb-0">No transactions yet</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function switchTab(tab) {
+  const dep = document.getElementById('depositPanel');
+  const wit = document.getElementById('withdrawPanel');
+  const tD  = document.getElementById('tabDeposit');
+  const tW  = document.getElementById('tabWithdraw');
+  if (tab === 'deposit') {
+    dep.style.display = 'block'; wit.style.display = 'none';
+    tD.style.background = '#FF6B35'; tD.style.color = '#fff';
+    tW.style.background = 'transparent'; tW.style.color = '#666';
+  } else {
+    dep.style.display = 'none'; wit.style.display = 'block';
+    tW.style.background = '#FF6B35'; tW.style.color = '#fff';
+    tD.style.background = 'transparent'; tD.style.color = '#666';
+  }
+}
+
+function toggleMethod(method) {
+  document.getElementById('upiFields').style.display  = method === 'upi'  ? 'block' : 'none';
+  document.getElementById('bankFields').style.display  = method === 'bank' ? 'block' : 'none';
+}
+
+document.querySelectorAll('.quick-amt').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.getElementById('depositAmount').value = this.dataset.amt;
+  });
+});
+</script>
+{% endblock %}
