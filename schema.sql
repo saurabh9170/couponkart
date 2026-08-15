@@ -209,3 +209,15 @@ CREATE TABLE IF NOT EXISTS payout_orders (
     FOREIGN KEY (withdrawal_request_id) REFERENCES withdrawal_requests(id),
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
+
+-- OTP verification table (for registration + forgot password)
+CREATE TABLE IF NOT EXISTS otp_verifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(150) NOT NULL,
+    otp VARCHAR(6) NOT NULL,
+    purpose ENUM('register','forgot_password') NOT NULL,
+    is_used TINYINT(1) DEFAULT 0,
+    expires_at TIMESTAMP NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_email_purpose (email, purpose)
+);

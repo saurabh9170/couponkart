@@ -1,73 +1,130 @@
 {% extends "base.html" %}
-{% block title %}Register – CouponKart{% endblock %}
+{% block title %}Create Account – CouponKart{% endblock %}
 {% block content %}
 <div class="auth-page">
-  <div class="auth-card">
+  <div class="auth-card" style="max-width:500px">
+
+    <!-- Steps indicator -->
+    <div class="d-flex align-items-center gap-2 mb-4 justify-content-center">
+      {% set steps = [('1','Details'), ('2','Verify OTP'), ('3','Done')] %}
+      {% for num, label in steps %}
+      {% set active = (num == '1' and step == 'details') or (num == '2' and step == 'otp') or (num == '3' and step == 'done') %}
+      {% set done   = (num == '1' and step == 'otp') or (num in ['1','2'] and step == 'done') %}
+      <div class="d-flex align-items-center gap-2">
+        <div style="width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;
+          {% if done %}background:#10B981;color:#fff;
+          {% elif active %}background:#FF6B35;color:#fff;box-shadow:0 0 0 3px rgba(249,115,22,.2);
+          {% else %}background:#F3F4F6;color:#9CA3AF;{% endif %}">
+          {% if done %}<i class="fa fa-check"></i>{% else %}{{ num }}{% endif %}
+        </div>
+        <span style="font-size:.78rem;font-weight:600;
+          {% if active %}color:#FF6B35;{% elif done %}color:#10B981;{% else %}color:#9CA3AF;{% endif %}">
+          {{ label }}
+        </span>
+        {% if not loop.last %}<div style="width:24px;height:2px;background:#E5E7EB;border-radius:2px"></div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
     <div class="auth-logo">🏷️</div>
+
+    <!-- ── STEP 1: Details ── -->
+    {% if step == 'details' %}
     <h2 class="auth-title">Create Account</h2>
-    <p class="auth-sub">Join CouponKart and start saving today</p>
+    <p class="auth-sub">Join CouponKart — we'll verify your email with an OTP</p>
 
     <form method="POST" class="needs-validation" novalidate>
+      <input type="hidden" name="step" value="details">
       <div class="mb-3">
         <label class="ck-label">Full Name</label>
         <input type="text" name="name" class="form-control ck-input"
-               placeholder="Your full name" required autocomplete="name">
+               placeholder="Saurabh Singh" required autocomplete="name">
       </div>
-
       <div class="mb-3">
         <label class="ck-label">Email Address</label>
         <input type="email" name="email" class="form-control ck-input"
                placeholder="you@example.com" required autocomplete="email">
       </div>
-
       <div class="mb-3">
         <label class="ck-label">Password</label>
         <div style="position:relative">
-          <input type="password" name="password" id="regPw"
-                 class="form-control ck-input" placeholder="Create a strong password"
-                 required minlength="6" style="padding-right:46px">
-          <button type="button" onclick="togglePw('regPw','regEye')"
-                  title="Show / Hide password"
-                  style="position:absolute;right:12px;top:50%;transform:translateY(-50%);
-                         background:none;border:none;color:#aaa;cursor:pointer;
-                         font-size:1rem;padding:4px;line-height:1">
-            <i class="fa fa-eye" id="regEye"></i>
+          <input type="password" name="password" id="regPw" class="form-control ck-input"
+                 placeholder="Min 6 characters" required minlength="6" style="padding-right:46px">
+          <button type="button" onclick="togglePw('regPw','regEye1')"
+                  style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#aaa;cursor:pointer;font-size:1rem;padding:4px">
+            <i class="fa fa-eye" id="regEye1"></i>
           </button>
         </div>
-        <!-- Password strength bar -->
         <div style="margin-top:6px">
-          <div style="height:4px;background:#E5E7EB;border-radius:4px;overflow:hidden">
-            <div id="strengthBar" style="height:100%;width:0%;border-radius:4px;transition:all .3s"></div>
+          <div style="height:3px;background:#E5E7EB;border-radius:3px;overflow:hidden">
+            <div id="strengthBar" style="height:100%;width:0%;border-radius:3px;transition:all .3s"></div>
           </div>
-          <div id="strengthText" style="font-size:.72rem;color:#aaa;margin-top:3px"></div>
+          <div id="strengthText" style="font-size:.7rem;margin-top:3px;color:#aaa"></div>
         </div>
       </div>
-
       <div class="mb-4">
         <label class="ck-label">Confirm Password</label>
         <div style="position:relative">
-          <input type="password" name="confirm_password" id="regPw2"
-                 class="form-control ck-input" placeholder="Repeat password"
-                 required style="padding-right:46px">
+          <input type="password" name="confirm_password" id="regPw2" class="form-control ck-input"
+                 placeholder="Repeat password" required style="padding-right:46px">
           <button type="button" onclick="togglePw('regPw2','regEye2')"
-                  title="Show / Hide password"
-                  style="position:absolute;right:12px;top:50%;transform:translateY(-50%);
-                         background:none;border:none;color:#aaa;cursor:pointer;
-                         font-size:1rem;padding:4px;line-height:1">
+                  style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#aaa;cursor:pointer;font-size:1rem;padding:4px">
             <i class="fa fa-eye" id="regEye2"></i>
           </button>
         </div>
         <div id="matchMsg" style="font-size:.72rem;margin-top:4px"></div>
       </div>
-
-      <button type="submit" class="btn ck-btn-primary w-100 py-3">Create Account</button>
+      <button type="submit" class="btn ck-btn-primary w-100 py-3">
+        <i class="fa fa-paper-plane me-2"></i>Send OTP to Email
+      </button>
     </form>
-
     <hr class="my-4">
     <p class="text-center text-muted mb-0" style="font-size:.9rem">
-      Already have an account?
-      <a href="{{ url_for('login') }}" style="color:#FF6B35;font-weight:600">Log in</a>
+      Already have an account? <a href="{{ url_for('login') }}" style="color:#FF6B35;font-weight:600">Log in</a>
     </p>
+
+    <!-- ── STEP 2: OTP Verification ── -->
+    {% elif step == 'otp' %}
+    <h2 class="auth-title">Enter OTP</h2>
+    <p class="auth-sub">We sent a 6-digit code to <strong>{{ email }}</strong></p>
+
+    <form method="POST">
+      <input type="hidden" name="step" value="otp">
+      <input type="hidden" name="email" value="{{ email }}">
+
+      <!-- OTP boxes -->
+      <div class="d-flex gap-2 justify-content-center mb-4" id="otpBoxes">
+        {% for i in range(6) %}
+        <input type="text" maxlength="1" inputmode="numeric"
+               class="otp-box form-control text-center fw-bold"
+               style="width:48px;height:56px;font-size:1.4rem;border-radius:10px;border:2px solid #E5E7EB;font-family:'Syne',sans-serif;transition:border-color .2s"
+               id="otp{{ i }}">
+        {% endfor %}
+      </div>
+      <input type="hidden" name="otp" id="otpHidden">
+
+      <button type="submit" onclick="collectOtp()" class="btn ck-btn-primary w-100 py-3 mb-3">
+        <i class="fa fa-check-circle me-2"></i>Verify OTP
+      </button>
+    </form>
+
+    <div class="text-center mb-3">
+      <div id="timerBox" style="font-size:.85rem;color:#6B7280">
+        Resend OTP in <span id="timer" style="font-weight:700;color:#FF6B35">10:00</span>
+      </div>
+      <form id="resendForm" action="{{ url_for('register_resend_otp') }}" method="POST" style="display:none">
+        <button type="submit" class="btn btn-link p-0" style="font-size:.85rem;color:#FF6B35;font-weight:600;text-decoration:none">
+          <i class="fa fa-redo me-1"></i>Resend OTP
+        </button>
+      </form>
+    </div>
+
+    <div class="text-center">
+      <a href="{{ url_for('register') }}" style="font-size:.82rem;color:#9CA3AF;text-decoration:none">
+        <i class="fa fa-arrow-left me-1"></i>Change email
+      </a>
+    </div>
+    {% endif %}
   </div>
 </div>
 {% endblock %}
@@ -79,51 +136,91 @@ function togglePw(inputId, iconId) {
   var icon  = document.getElementById(iconId);
   if (input.type === 'password') {
     input.type = 'text';
-    icon.classList.replace('fa-eye', 'fa-eye-slash');
+    icon.classList.replace('fa-eye','fa-eye-slash');
     icon.parentElement.style.color = '#FF6B35';
   } else {
     input.type = 'password';
-    icon.classList.replace('fa-eye-slash', 'fa-eye');
+    icon.classList.replace('fa-eye-slash','fa-eye');
     icon.parentElement.style.color = '#aaa';
   }
 }
 
-// Password strength checker
-document.getElementById('regPw').addEventListener('input', function() {
-  var pw  = this.value;
-  var bar = document.getElementById('strengthBar');
-  var txt = document.getElementById('strengthText');
-  var score = 0;
+{% if step == 'details' %}
+// Strength meter
+var regPw = document.getElementById('regPw');
+if (regPw) regPw.addEventListener('input', function() {
+  var pw = this.value, score = 0;
   if (pw.length >= 6)  score++;
   if (pw.length >= 10) score++;
   if (/[A-Z]/.test(pw)) score++;
   if (/[0-9]/.test(pw)) score++;
   if (/[^A-Za-z0-9]/.test(pw)) score++;
-
-  var levels = [
-    { w:'0%',   color:'#E5E7EB', label:'' },
-    { w:'25%',  color:'#EF4444', label:'Weak' },
-    { w:'50%',  color:'#FF6B35', label:'Fair' },
-    { w:'75%',  color:'#F59E0B', label:'Good' },
-    { w:'100%', color:'#10B981', label:'Strong' },
-  ];
-  var lvl = levels[Math.min(score, 4)];
-  bar.style.width      = pw.length ? lvl.w : '0%';
-  bar.style.background = lvl.color;
-  txt.textContent      = pw.length ? lvl.label : '';
-  txt.style.color      = lvl.color;
+  var lvls = [{w:'0%',c:'#E5E7EB',l:''},{w:'25%',c:'#EF4444',l:'Weak'},{w:'50%',c:'#F97316',l:'Fair'},{w:'75%',c:'#F59E0B',l:'Good'},{w:'100%',c:'#10B981',l:'Strong'}];
+  var lvl = lvls[Math.min(score,4)];
+  document.getElementById('strengthBar').style.cssText = 'height:100%;border-radius:3px;transition:all .3s;width:' + (pw.length?lvl.w:'0%') + ';background:' + lvl.c;
+  document.getElementById('strengthText').textContent = pw.length ? lvl.l : '';
+  document.getElementById('strengthText').style.color = lvl.c;
 });
 
-// Password match checker
-document.getElementById('regPw2').addEventListener('input', function() {
+// Match check
+var regPw2 = document.getElementById('regPw2');
+if (regPw2) regPw2.addEventListener('input', function() {
   var msg = document.getElementById('matchMsg');
   if (this.value === document.getElementById('regPw').value) {
-    msg.style.color   = '#10B981';
-    msg.textContent   = '✓ Passwords match';
+    msg.style.color = '#10B981'; msg.textContent = '✓ Passwords match';
   } else {
-    msg.style.color   = '#EF4444';
-    msg.textContent   = '✗ Passwords do not match';
+    msg.style.color = '#EF4444'; msg.textContent = '✗ Passwords do not match';
   }
 });
+{% endif %}
+
+{% if step == 'otp' %}
+// OTP box auto-advance
+var boxes = document.querySelectorAll('.otp-box');
+boxes.forEach(function(box, idx) {
+  box.addEventListener('input', function() {
+    this.value = this.value.replace(/\D/g,'');
+    this.style.borderColor = this.value ? '#FF6B35' : '#E5E7EB';
+    if (this.value && idx < boxes.length - 1) boxes[idx+1].focus();
+  });
+  box.addEventListener('keydown', function(e) {
+    if (e.key === 'Backspace' && !this.value && idx > 0) boxes[idx-1].focus();
+  });
+  box.addEventListener('paste', function(e) {
+    e.preventDefault();
+    var paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'');
+    boxes.forEach(function(b, i) {
+      b.value = paste[i] || '';
+      b.style.borderColor = b.value ? '#FF6B35' : '#E5E7EB';
+    });
+    boxes[Math.min(paste.length, boxes.length-1)].focus();
+  });
+});
+
+function collectOtp() {
+  var otp = '';
+  boxes.forEach(function(b) { otp += b.value; });
+  document.getElementById('otpHidden').value = otp;
+}
+
+// Countdown timer
+var seconds = 600;
+var timerEl = document.getElementById('timer');
+var timerBox = document.getElementById('timerBox');
+var resendForm = document.getElementById('resendForm');
+var countdown = setInterval(function() {
+  seconds--;
+  if (seconds <= 0) {
+    clearInterval(countdown);
+    timerBox.style.display = 'none';
+    resendForm.style.display = 'block';
+    return;
+  }
+  var m = Math.floor(seconds / 60);
+  var s = seconds % 60;
+  timerEl.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+  if (seconds <= 60) timerEl.style.color = '#EF4444';
+}, 1000);
+{% endif %}
 </script>
 {% endblock %}
